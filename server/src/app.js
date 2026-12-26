@@ -15,6 +15,8 @@ const { adminRouter } = require('./routes/admin');
 
 function createApp() {
   const app = express();
+  // Vercel and nginx each add one hop, so req.ip is the visitor's address.
+  app.set('trust proxy', 1);
 
   const corsOrigins =
     process.env.CORS_ORIGINS?.split(',')

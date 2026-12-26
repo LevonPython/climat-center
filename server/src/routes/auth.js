@@ -4,6 +4,7 @@ const bcrypt = require('bcrypt');
 
 const { query } = require('../config/db');
 const { verifyToken, requireAnyRole, requireRole } = require('../middleware/auth');
+const { loginLimit } = require('../middleware/rateLimit');
 const { asyncRoute, validateRequest } = require('../middleware/validate');
 const { changeOwnPassword, setUserPassword, signToken } = require('../services/authService');
 
@@ -71,6 +72,7 @@ authRouter.delete(
 
 authRouter.post(
   '/login',
+  loginLimit.limit,
   body('username').isString().trim().notEmpty(),
   body('password').isString().notEmpty(),
   async (req, res, next) => {
@@ -90,6 +92,7 @@ authRouter.post(
       const match = await bcrypt.compare(password, user.password_hash);
       if (!match) return res.status(401).json({ ok: false, error: { message: 'Invalid credentials' } });
 
+      await loginLimit.reset(req);
       const token = signToken(user);
 
       return res.json({ ok: true, token, user: { id: user.id, username: user.username, role: user.role } });
