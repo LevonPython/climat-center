@@ -12,6 +12,7 @@ import { MediaPage } from './pages/MediaPage';
 import { NavigationPage } from './pages/NavigationPage';
 import { PageEditorPage } from './pages/PageEditorPage';
 import { PagesPage } from './pages/PagesPage';
+import { QuizPage } from './pages/QuizPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { TranslationsPage } from './pages/TranslationsPage';
 import { UsersPage } from './pages/UsersPage';
@@ -28,6 +29,7 @@ type NavItem = { to: string; labelKey: string; adminOnly?: boolean };
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', labelKey: 'nav.bookings' },
+  { to: '/quiz', labelKey: 'nav.quiz' },
   { to: '/pages', labelKey: 'nav.pages' },
   { to: '/services', labelKey: 'nav.services' },
   { to: '/navigation', labelKey: 'nav.navigation' },
@@ -110,6 +112,7 @@ type PrivateRoute = { path: string; titleKey: string; element: JSX.Element; admi
 
 const PRIVATE_ROUTES: PrivateRoute[] = [
   { path: '/', titleKey: 'bookings.title', element: <BookingsPage /> },
+  { path: '/quiz', titleKey: 'quiz.title', element: <QuizPage /> },
   { path: '/pages', titleKey: 'pages.title', element: <PagesPage /> },
   { path: '/pages/:id', titleKey: 'pages.editTitle', element: <PageEditorPage /> },
   { path: '/services', titleKey: 'services.title', element: <ServicesPage /> },

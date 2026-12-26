@@ -1,9 +1,9 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch } from '../api';
 import { setToken } from '../auth';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { errorText, send } from '../lib/request';
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -21,18 +21,11 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const resp = await apiFetch<{ token: string }>('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ username, password })
-      });
-      if (!resp.ok) {
-        setError(resp.error?.message || t('login.error'));
-        return;
-      }
-      setToken(resp.token);
+      const { token } = await send<{ token: string }>('POST', '/api/auth/login', { username, password });
+      setToken(token);
       nav(from, { replace: true });
-    } catch {
-      setError(t('login.error'));
+    } catch (err) {
+      setError(errorText(t, err, 'login.error', { 401: 'login.wrong', 429: 'login.tooMany' }));
     } finally {
       setSubmitting(false);
     }
@@ -68,7 +61,7 @@ export function LoginPage() {
             />
           </label>
 
-          {error ? <div className="text-sm text-red-600">{error}</div> : null}
+          {error ? <div role="alert" className="text-sm text-red-600">{error}</div> : null}
 
           <button
             type="submit"

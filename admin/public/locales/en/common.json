@@ -1,6 +1,7 @@
 {
   "nav": {
     "bookings": "Bookings",
+    "quiz": "Quick quiz",
     "services": "Services",
     "users": "Users",
     "pages": "Pages",
@@ -22,7 +23,9 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "error": "Sign-in error"
+    "error": "Sign-in error",
+    "wrong": "The username or password is wrong.",
+    "tooMany": "Too many attempts. Try again in 15 minutes."
   },
   "common": {
     "loading": "Loading...",
@@ -63,7 +66,9 @@
     "phone": "Phone",
     "address": "Address",
     "comment": "Comment",
+    "wanted": "Preferred date and time",
     "empty": "No bookings",
+    "statusError": "Could not change the status. Try again.",
     "work": "Work needed",
     "fromPage": "Sent from",
     "workTypes": {
@@ -73,6 +78,12 @@
       "cleaning": "Cleaning",
       "other": "Other"
     }
+  },
+  "quiz": {
+    "title": "Quiz answers",
+    "problem": "Problem",
+    "acType": "Air conditioner type",
+    "empty": "No answers"
   },
   "services": {
     "title": "Services",
