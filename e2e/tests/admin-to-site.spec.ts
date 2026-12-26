@@ -109,6 +109,46 @@ test('a request from the popup reaches the admin with its page and kinds of work
 });
 
 
+test('a booking shows its service, day and time in the admin', async ({ page }) => {
+  const name = `E2E booking ${Date.now()}`;
+
+  await page.goto('/en/booking');
+  const form = page.getByRole('main').locator('form').first();
+  await form.getByLabel('Name').fill(name);
+  await form.getByLabel('Phone').fill('+37491000000');
+  await form.getByLabel('Service').selectOption({ label: 'Air conditioner cleaning in Yerevan' });
+  await form.getByLabel('Date').fill('2027-01-15');
+  await form.getByLabel('Time').fill('14:30');
+  await form.getByRole('button', { name: 'Submit request' }).click();
+  await expect(form).toContainText('Request sent');
+
+  await signIn(page);
+  const row = page.getByRole('row').filter({ hasText: name });
+  await expect(row).toContainText('Air conditioner cleaning in Yerevan');
+  await expect(row).toContainText('1/15/2027, 14:30');
+});
+
+test('quiz answers reach the admin', async ({ page }) => {
+  const name = `E2E quiz ${Date.now()}`;
+
+  await page.goto('/en/quiz');
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Water leaking' }).click();
+  await main.getByRole('button', { name: 'Next' }).click();
+  await main.getByRole('button', { name: 'Cassette' }).click();
+  await main.getByRole('button', { name: 'Next' }).click();
+  await main.getByLabel('Name').fill(name);
+  await main.getByLabel('Phone').fill('+37491000000');
+  await main.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(main).toContainText('We received your request');
+
+  await signIn(page);
+  await page.getByRole('link', { name: 'Quick quiz' }).click();
+  const row = page.getByRole('row').filter({ hasText: name });
+  await expect(row).toContainText('Water leaking');
+  await expect(row).toContainText('Cassette');
+});
+
 // Changes that touch every page reach the rendered site within the 60-second refresh.
 const SITE_REFRESH = { timeout: 90_000, intervals: [2_000, 5_000] };
 const PICTURE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');

@@ -221,6 +221,32 @@ test('booking and quiz keep working', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible();
 });
 
+test('an unknown address shows a page in the visitor\'s language with a way home', async ({ page }) => {
+  await page.goto('/en/no-such-page');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+  await main.getByRole('link', { name: 'Go to the home page' }).click();
+  await expect(page).toHaveURL(/\/en\/?$/);
+
+  await page.goto('/no-such-page');
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Էջը չի գտնվել');
+});
+
+test('a shared link carries a title, a description and a picture that loads', async ({ page, request }) => {
+  await page.goto('/en/quiz');
+  const content = (name: string) => page.locator(`meta[property="${name}"]`).getAttribute('content');
+  expect(await content('og:title')).toContain('Quick quiz');
+  expect(await content('og:description')).toContain('air conditioner');
+
+  const picture = new URL((await content('og:image')) || '').pathname;
+  const icon = (await page.locator('link[rel="icon"]').getAttribute('href')) || '';
+  for (const path of [picture, icon]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()['content-type'], path).toMatch(/^image\//);
+  }
+});
+
 test('the old addresses redirect', async ({ request }) => {
   for (const [from, to] of [
     ['/about', '/o-kompanii-centr-klimata'],
