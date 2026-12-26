@@ -44,7 +44,7 @@ jest.mock('next-i18next', () => ({
         'form.sending': 'Sending...',
         'actions.next': 'Next',
         'actions.back': 'Back',
-        'errors.generic': 'Something went wrong.'
+        'request.failed': 'The request could not be sent.'
       };
       return map[key] ?? key;
     }
@@ -202,7 +202,7 @@ describe('QuizPage — form submission', () => {
     });
   });
 
-  test('shows error message when the API call fails', async () => {
+  test('a failed request shows plain words, not the server message', async () => {
     mockApiFetch.mockResolvedValueOnce({
       ok: false,
       error: { message: 'Network error' }
@@ -214,7 +214,8 @@ describe('QuizPage — form submission', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Network error')).toBeInTheDocument();
+      expect(screen.getByText('The request could not be sent.')).toBeInTheDocument();
+      expect(screen.queryByText('Network error')).not.toBeInTheDocument();
     });
   });
 

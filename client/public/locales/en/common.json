@@ -7,11 +7,13 @@
   "booking": {
     "title": "Leave a request",
     "subtitle": "Fill the form and we’ll call you back.",
+    "metaDescription": "Book air conditioner installation, repair or cleaning in Yerevan. Fill in a short form and we will call you back.",
     "success": "Request sent."
   },
   "quiz": {
     "title": "Quick quiz",
     "subtitle": "2 steps + phone number, and we’ll call you back.",
+    "metaDescription": "Answer two questions about your air conditioner problem, leave your phone number, and we will call you back.",
     "step": "Step",
     "reset": "Reset",
     "problemQuestion": "What’s the issue?",
@@ -75,6 +77,11 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address may be wrong, or the page may have moved.",
+    "home": "Go to the home page"
   },
   "layout": {
     "menu": "Menu",
