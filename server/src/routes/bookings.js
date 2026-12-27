@@ -3,20 +3,29 @@ const { body, param, query: queryValidator, validationResult } = require('expres
 
 const { query } = require('../config/db');
 const { verifyToken, requireAnyRole } = require('../middleware/auth');
+const { requestLimit } = require('../middleware/rateLimit');
+const { localizedColumns } = require('../services/localization');
+const { notifyNewBooking } = require('../services/requestNotifier');
 
 const bookingsRouter = express.Router();
 
 const WORK_TYPES = ['repair', 'install', 'purchase', 'cleaning', 'other'];
+const SERVICE_TITLES = localizedColumns('title')
+  .map((column) => `s.${column} AS service_${column}`)
+  .join(', ');
+// A DATE read as a JavaScript date can land on the day before, so it stays text.
+const DATE_TEXT = "to_char(date, 'YYYY-MM-DD') AS date";
 
 bookingsRouter.post(
   '/',
-  body('user_name').isString().trim().notEmpty(),
-  body('phone').isString().trim().notEmpty(),
+  requestLimit.limit,
+  body('user_name').isString().trim().notEmpty().isLength({ max: 200 }),
+  body('phone').isString().trim().notEmpty().isLength({ max: 50 }),
   body('service_id').optional({ nullable: true }).isUUID(),
   body('date').optional({ nullable: true }).isISO8601().toDate(),
   body('time').optional({ nullable: true }).matches(/^\d{2}:\d{2}(:\d{2})?$/),
-  body('address').optional({ nullable: true }).isString(),
-  body('problem_description').optional({ nullable: true }).isString(),
+  body('address').optional({ nullable: true }).isString().isLength({ max: 500 }),
+  body('problem_description').optional({ nullable: true }).isString().isLength({ max: 5000 }),
   body('work_types').optional().isArray({ max: WORK_TYPES.length }),
   body('work_types.*').isIn(WORK_TYPES),
   body('source_page').optional({ nullable: true }).isString().isLength({ max: 500 }),
@@ -35,7 +44,8 @@ bookingsRouter.post(
         `
         INSERT INTO bookings (user_name, phone, service_id, date, time, address, problem_description, status, work_types, source_page)
         VALUES ($1,$2,$3,$4,$5,$6,$7,'new',$8,$9)
-        RETURNING *
+        RETURNING *, ${DATE_TEXT},
+          (SELECT COALESCE(title_hy, title_ru, title_en, title_ar) FROM services WHERE services.id = service_id) AS service_title
       `,
         [
           user_name,
@@ -50,7 +60,10 @@ bookingsRouter.post(
         ]
       );
 
-      return res.status(201).json({ ok: true, booking: result.rows[0] });
+      const booking = result.rows[0];
+      await notifyNewBooking(booking);
+
+      return res.status(201).json({ ok: true, booking });
     } catch (err) {
       return next(err);
     }
@@ -79,23 +92,23 @@ bookingsRouter.get(
       let whereSql = '';
       if (status !== 'all') {
         params.push(status);
-        whereSql = `WHERE status = $${params.length}`;
+        whereSql = `WHERE b.status = $${params.length}`;
       }
 
-      params.push(limit);
-      params.push(offset);
+      const count = await query(`SELECT COUNT(*)::int AS total FROM bookings b ${whereSql}`, params);
 
       const sql = `
-        SELECT *
-        FROM bookings
+        SELECT b.*, ${DATE_TEXT}, ${SERVICE_TITLES}
+        FROM bookings b
+        LEFT JOIN services s ON s.id = b.service_id
         ${whereSql}
-        ORDER BY created_at DESC
-        LIMIT $${params.length - 1}
-        OFFSET $${params.length}
+        ORDER BY b.created_at DESC, b.id
+        LIMIT $${params.length + 1}
+        OFFSET $${params.length + 2}
       `;
 
-      const result = await query(sql, params);
-      return res.json({ ok: true, bookings: result.rows, limit, offset });
+      const result = await query(sql, [...params, limit, offset]);
+      return res.json({ ok: true, bookings: result.rows, total: count.rows[0].total, limit, offset });
     } catch (err) {
       return next(err);
     }

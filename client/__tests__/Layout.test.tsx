@@ -120,6 +120,20 @@ describe('Layout', () => {
     expect(head.querySelector('link[hreflang="x-default"]')).toBeTruthy();
   });
 
+  test('a shared link shows the page title, its description and a picture', () => {
+    renderLayout({ metaTitle: 'Ремонт в Ереване', description: 'Описание' });
+    const property = (name: string) => screen.getByTestId('head').querySelector(`meta[property="${name}"]`)?.getAttribute('content');
+    expect(property('og:title')).toBe('Ремонт в Ереване');
+    expect(property('og:description')).toBe('Описание');
+    expect(property('og:url')).toMatch(/\/ru\/usluga\/remont$/);
+    expect(property('og:image')).toMatch(/^https?:\/\/.+\/share\.jpg$/);
+  });
+
+  test('a page with no description uses the company name and tagline', () => {
+    renderLayout();
+    expect(screen.getByTestId('head').querySelector('meta[name="description"]')).toHaveAttribute('content', 'Կլիմայի կենտրոն: Տեղադրում և վերանորոգում');
+  });
+
   test('without a search title, the title comes from the page and company name', () => {
     renderLayout();
     expect(screen.getByTestId('head').querySelector('title')).toHaveTextContent('Ремонт | Կլիմայի կենտրոն');

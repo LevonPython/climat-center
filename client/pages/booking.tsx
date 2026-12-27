@@ -95,11 +95,12 @@ export default function BookingPage() {
           ...form,
           service_id: form.service_id || null,
           date: form.date || null,
-          time: form.time || null
+          time: form.time || null,
+          source_page: '/booking'
         })
       });
       if (!resp.ok) {
-        setError(resp.error?.message || t('errors.generic'));
+        setError(t('request.failed'));
         return;
       }
       setSuccess(true);
@@ -114,14 +115,14 @@ export default function BookingPage() {
         problem_description: null
       });
     } catch {
-      setError(t('errors.generic'));
+      setError(t('request.failed'));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <Layout title={t('nav.booking')}>
+    <Layout title={t('nav.booking')} description={t('booking.metaDescription')}>
       <div className="max-w-2xl">
         <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">{t('booking.title')}</h1>
         <p className="mt-2 text-sm text-slate-700">{t('booking.subtitle')}</p>
@@ -233,6 +234,7 @@ export default function BookingPage() {
             >
               {submitting ? t('form.sending') : t('form.submit')}
             </button>
+            <p className="text-xs text-body">{t('request.consent')}</p>
           </div>
         </form>
       </div>

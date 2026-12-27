@@ -30,7 +30,7 @@ jest.mock('next-i18next', () => ({
         'form.problemPlaceholder': 'Describe',
         'form.submit': 'Submit',
         'form.sending': 'Sending...',
-        'errors.generic': 'Something went wrong.'
+        'request.failed': 'The request could not be sent.'
       };
       return map[key] ?? key;
     }
@@ -165,7 +165,7 @@ describe('BookingPage — form submission', () => {
     expect(screen.getByText('Invalid phone')).toBeInTheDocument();
   });
 
-  test('shows error message when the API call fails', async () => {
+  test('a failed request shows plain words, not the server message', async () => {
     mockApiFetch
       .mockResolvedValueOnce({ ok: true, services: [] })
       .mockResolvedValueOnce({ ok: false, error: { message: 'Server error' } });
@@ -176,7 +176,8 @@ describe('BookingPage — form submission', () => {
     submitForm();
 
     await waitFor(() => {
-      expect(screen.getByText('Server error')).toBeInTheDocument();
+      expect(screen.getByText('The request could not be sent.')).toBeInTheDocument();
+      expect(screen.queryByText('Server error')).not.toBeInTheDocument();
     });
   });
 

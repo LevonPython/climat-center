@@ -3,11 +3,14 @@ const { body, query: queryValidator, validationResult } = require('express-valid
 
 const { query } = require('../config/db');
 const { verifyToken, requireAnyRole } = require('../middleware/auth');
+const { requestLimit } = require('../middleware/rateLimit');
+const { notifyNewQuizSubmission } = require('../services/requestNotifier');
 
 const quizSubmissionsRouter = express.Router();
 
 quizSubmissionsRouter.post(
   '/',
+  requestLimit.limit,
   body('answers_json').isObject(),
   body('contact_info').optional().isObject(),
   async (req, res, next) => {
@@ -29,6 +32,8 @@ quizSubmissionsRouter.post(
       `,
         [answers_json, contact_info || {}]
       );
+
+      await notifyNewQuizSubmission(result.rows[0]);
 
       return res.status(201).json({ ok: true, quiz_submission: result.rows[0] });
     } catch (err) {
@@ -56,13 +61,14 @@ quizSubmissionsRouter.get(
         `
         SELECT *
         FROM quiz_submissions
-        ORDER BY created_at DESC
+        ORDER BY created_at DESC, id
         LIMIT $1
         OFFSET $2
       `,
         [limit, offset]
       );
-      return res.json({ ok: true, quiz_submissions: result.rows, limit, offset });
+      const count = await query('SELECT COUNT(*)::int AS total FROM quiz_submissions', []);
+      return res.json({ ok: true, quiz_submissions: result.rows, total: count.rows[0].total, limit, offset });
     } catch (err) {
       return next(err);
     }

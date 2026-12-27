@@ -9,7 +9,7 @@ Pages Router only (`client/pages/`). App Router advice from the `vercel:nextjs` 
 
 ## Pages
 The public site is data, not code. `pages/[...slug].tsx` and `pages/index.tsx` render any page from `GET /api/pages/:lang/:slug` through `components/PageView.tsx`, and `components/sections/` holds one component per block type (`SECTION_COMPONENTS`). A new page in the admin needs no code. A new block type needs a component there.
-- Only `booking` and `quiz` are separate files, and they use `loadCommonPropsSafely`.
+- Only `booking`, `quiz` and `404` are separate files, and they use `loadCommonPropsSafely`.
 - `sitemap.xml` and `robots.txt` are generated from the published pages.
 - Old addresses (`/about`, `/contacts`, `/services`) redirect in `next.config.js`.
 

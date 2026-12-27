@@ -46,6 +46,7 @@ async function truncateAll(client) {
   await client.query('TRUNCATE TABLE gallery_items CASCADE');
   await client.query('TRUNCATE TABLE media_assets CASCADE');
   await client.query('TRUNCATE TABLE ui_translations CASCADE');
+  await client.query('TRUNCATE TABLE rate_limits CASCADE');
 }
 
 async function ensureUser(client, username, password, role) {

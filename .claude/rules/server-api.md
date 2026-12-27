@@ -45,7 +45,7 @@ fooRouter.post(
 ## Auth
 - Deny by default: every route needs `verifyToken` plus `requireRole` or `requireAnyRole`.
 - The intentional public routes are health, `POST /api/auth/login`, `GET /api/services`, `GET /api/content/:lang`, `POST /api/bookings` and `POST /api/quiz-submissions`. Adding to this list is a decision to flag.
-- No rate limiting exists yet, so raise it when adding a public write endpoint.
+- `server/src/middleware/rateLimit.js` limits sign-in, bookings and quiz answers per visitor, counted in Postgres because serverless instances share no memory. A new public write endpoint needs `requestLimit.limit` or its own limit.
 - Select explicit columns from `users`. `password_hash` is only read by login and never returned.
 
 ## Links

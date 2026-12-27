@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { telHref } from '../lib/contactPhone';
-import { LOCALES, localizedUrl } from '../lib/seo';
+import { LOCALES, localizedUrl, siteOrigin } from '../lib/seo';
 import { ContactsStrip } from './site/ContactsStrip';
 import { Hero } from './site/Hero';
 import { RequestPopup } from './site/RequestPopup';
@@ -21,10 +21,11 @@ type LayoutProps = {
   hero?: boolean;
   breadcrumbs?: ReactNode;
   hideContacts?: boolean;
+  hasOwnAddress?: boolean;
   children: ReactNode;
 };
 
-export function Layout({ title, metaTitle, description, front = false, hero = false, breadcrumbs, hideContacts = false, children }: LayoutProps) {
+export function Layout({ title, metaTitle, description, front = false, hero = false, breadcrumbs, hideContacts = false, hasOwnAddress = true, children }: LayoutProps) {
   const { t } = useTranslation('common');
   const router = useRouter();
   const { settings } = useSite();
@@ -33,6 +34,8 @@ export function Layout({ title, metaTitle, description, front = false, hero = fa
   const closeRequest = useCallback(() => setRequestOpen(false), []);
   const brand = settings.branding?.site_name || t('brand');
   const fullTitle = useMemo(() => metaTitle || (title ? `${title} | ${brand}` : brand), [metaTitle, title, brand]);
+  const tagline = settings.branding?.tagline;
+  const summary = description || (tagline ? `${brand}: ${tagline}` : null);
   const path = router.asPath.split(/[?#]/)[0];
   const locale = router.locale || 'hy';
   const phone = settings.contacts?.phone;
@@ -42,12 +45,19 @@ export function Layout({ title, metaTitle, description, front = false, hero = fa
       <Head>
         <title>{fullTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {description ? <meta name="description" content={description} /> : null}
-        <link rel="canonical" href={localizedUrl(path, locale)} />
-        {LOCALES.map((other) => (
-          <link key={other} rel="alternate" hrefLang={other} href={localizedUrl(path, other)} />
-        ))}
-        <link rel="alternate" hrefLang="x-default" href={localizedUrl(path, 'hy')} />
+        {summary ? <meta name="description" content={summary} /> : null}
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={brand} />
+        <meta property="og:title" content={fullTitle} />
+        {summary ? <meta property="og:description" content={summary} /> : null}
+        <meta property="og:image" content={`${siteOrigin()}/share.jpg`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        {hasOwnAddress ? <meta property="og:url" content={localizedUrl(path, locale)} /> : null}
+        {hasOwnAddress ? <link rel="canonical" href={localizedUrl(path, locale)} /> : null}
+        {hasOwnAddress ? LOCALES.map((other) => <link key={other} rel="alternate" hrefLang={other} href={localizedUrl(path, other)} />) : null}
+        {hasOwnAddress ? <link rel="alternate" hrefLang="x-default" href={localizedUrl(path, 'hy')} /> : null}
       </Head>
       <div className={`flex min-h-screen flex-col break-words ${front ? "[background:url('/theme/volna-1.webp')_50%_580px_no-repeat,url('/theme/volna-2.webp')_50%_1260px_no-repeat,url('/theme/volna-3.webp')_0_2660px_no-repeat]" : ''}`}>
         <TopBar />

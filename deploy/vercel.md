@@ -38,6 +38,9 @@ Runs Express via [`server/api/index.js`](../server/api/index.js) and [`server/ve
 | `CORS_ORIGINS` | Comma-separated browser origins, e.g. `https://<client>.vercel.app,https://<admin>.vercel.app` — **required** for browser calls from client/admin |
 | `PUBLIC_SITE_URL` | Public site origin, e.g. `https://<client>.vercel.app` (ISR revalidation) |
 | `REVALIDATE_SECRET` | Shared with the Next.js project |
+| `RESEND_API_KEY` | Resend key with sending access, used to email the team about each booking and quiz answer |
+| `NOTIFY_EMAIL_FROM` | Sender on a domain verified in Resend, e.g. `Climate Center <requests@send.your-domain.example>` |
+| `NOTIFY_EMAIL_TO` | Who gets the emails. Separate several addresses with commas |
 | `BLOB_READ_WRITE_TOKEN` | Enable Vercel Blob for `/api/upload` (create a Blob store in the Vercel project; token is auto-injected or set manually) |
 
 Optional: `UPLOAD_DIR`, `MAX_UPLOAD_MB` (local-style uploads only apply when Blob token is not set; on Vercel prefer Blob). The default limit is 4 MB, because Vercel rejects request bodies over about 4.5 MB.
@@ -78,6 +81,18 @@ Deploy the **server first**, note the production URL (e.g. `https://climat-cente
 
 1. Set **`CORS_ORIGINS`** on the server to the exact **https** origins of the client and admin deployments (and any custom domains).
 2. Redeploy the server if you change CORS or secrets.
+
+## Connecting a custom domain
+
+The forms call the API from the visitor's browser, so the new address has to be allowed **before** anyone opens it, or requests fail.
+
+1. On the **server**, add `https://<domain>` and `https://www.<domain>` to `CORS_ORIGINS`, keep the `vercel.app` addresses, and redeploy.
+2. On the **client** project, add the domain and `www` under Settings → Domains, and choose which one redirects to the other.
+3. At the DNS provider, add the records Vercel shows for that project. Don't change MX or TXT records, which carry the mail.
+4. When Vercel marks the domain valid, set `NEXT_PUBLIC_SITE_URL` on the **client** and `PUBLIC_SITE_URL` on the **server** to the main address, and redeploy both. The client reads its value at build time.
+5. Send a booking and a quiz answer from the new address and check both in the admin.
+
+If the email settings are missing or Resend refuses a message, the request is still saved and shown in the admin. The reason is in the server log, on lines starting with `[email]`.
 
 ## Importing the site content
 

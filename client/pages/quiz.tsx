@@ -83,19 +83,19 @@ export default function QuizPage() {
         })
       });
       if (!resp.ok) {
-        setError(resp.error?.message || t('errors.generic'));
+        setError(t('request.failed'));
         return;
       }
       setSuccess(true);
     } catch {
-      setError(t('errors.generic'));
+      setError(t('request.failed'));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <Layout title={t('nav.quiz')}>
+    <Layout title={t('nav.quiz')} description={t('quiz.metaDescription')}>
       <div className="max-w-2xl">
         <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">{t('quiz.title')}</h1>
         <p className="mt-2 text-sm text-slate-700">{t('quiz.subtitle')}</p>
@@ -240,6 +240,7 @@ export default function QuizPage() {
                   </div>
                 </div>
 
+                <p className="text-xs text-body">{t('request.consent')}</p>
                 {error ? <div className="text-sm text-red-600">{error}</div> : null}
                 {success ? (
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">

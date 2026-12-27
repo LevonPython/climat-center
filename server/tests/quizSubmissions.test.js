@@ -72,6 +72,7 @@ if (!dbUrl) {
       expect(res.status).toBe(200);
       expect(res.body.ok).toBe(true);
       expect(Array.isArray(res.body.quiz_submissions)).toBe(true);
+      expect(res.body.total).toBe(res.body.quiz_submissions.length);
       expect(res.body.limit).toBeDefined();
       expect(res.body.offset).toBeDefined();
     });

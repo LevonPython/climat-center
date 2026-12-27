@@ -76,6 +76,35 @@ if (!dbUrl) {
       expect(after.body.bookings.length).toBe(before.body.bookings.length);
     });
 
+    test('GET /api/bookings shows the chosen service, day and time', async () => {
+      const created = await request(app)
+        .post('/api/bookings')
+        .send({ user_name: 'Lilit', phone: '+37494000001', service_id: serviceId, date: '2027-01-15', time: '14:30' });
+      expect(created.status).toBe(201);
+
+      const res = await request(app).get('/api/bookings?status=all&limit=200').set('Authorization', `Bearer ${token}`);
+      const booking = res.body.bookings.find((item) => item.id === created.body.booking.id);
+      expect(booking.service_title_ru).toBe('Ремонт кондиционеров');
+      expect(booking.date).toBe('2027-01-15');
+      expect(booking.time).toBe('14:30:00');
+    });
+
+    test('GET /api/bookings counts every match, not only the page shown', async () => {
+      const res = await request(app).get('/api/bookings?status=new&limit=1').set('Authorization', `Bearer ${token}`);
+      expect(res.body.bookings).toHaveLength(1);
+      expect(res.body.total).toBeGreaterThan(1);
+
+      const cancelled = await request(app).get('/api/bookings?status=cancelled').set('Authorization', `Bearer ${token}`);
+      expect(cancelled.body.total).toBe(0);
+    });
+
+    test('POST /api/bookings rejects text far longer than a real request', async () => {
+      const res = await request(app)
+        .post('/api/bookings')
+        .send({ user_name: 'A'.repeat(201), phone: '+37494000000' });
+      expect(res.status).toBe(400);
+    });
+
     test('GET /api/bookings returns bookings for admin', async () => {
       const res = await request(app).get('/api/bookings?status=all').set('Authorization', `Bearer ${token}`);
       expect(res.status).toBe(200);
